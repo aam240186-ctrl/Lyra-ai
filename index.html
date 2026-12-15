@@ -1,116 +1,314 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="utf-8">
-<title>Lyra - AI Chat</title>
+<meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#f7f7f8">
+<title>Lyra - AI Chat</title>
+
 <style>
-:root{
-  --bg:#f7f7f8; --surface:#fff; --text:#1a1a1a; --muted:#6b7280;
-  --bubble-user:#2563eb; --bubble-user-text:#fff;
-  --bubble-ai:#eceef1; --bubble-ai-text:#1a1a1a;
-  --border:#e5e7eb; --accent:#2563eb;
+:root {
+  --bg:#f7f7f8;
+  --surface:#ffffff;
+  --text:#1a1a1a;
+  --muted:#6b7280;
+  --user:#2563eb;
+  --ai:#eceef1;
+  --border:#e5e7eb;
 }
-@media (prefers-color-scheme: dark){
-  :root{
-    --bg:#15161a; --surface:#1e2026; --text:#f1f1f1; --muted:#9aa0aa;
-    --bubble-ai:#2a2d35; --bubble-ai-text:#f1f1f1; --border:#30333a;
+
+@media(prefers-color-scheme:dark) {
+  :root {
+    --bg:#15161a;
+    --surface:#1e2026;
+    --text:#f1f1f1;
+    --muted:#9aa0aa;
+    --ai:#2a2d35;
+    --border:#30333a;
   }
 }
-*{box-sizing:border-box}
-html,body{height:100%;margin:0}
-body{
-  background:var(--bg); color:var(--text);
-  font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;
-  display:flex; flex-direction:column;
+
+* { box-sizing:border-box; }
+
+html,body {
+  height:100%;
+  margin:0;
 }
-header{
-  padding:14px 16px; border-bottom:1px solid var(--border);
-  font-weight:600; font-size:16px; background:var(--surface);
+
+body {
+  display:flex;
+  flex-direction:column;
+  background:var(--bg);
+  color:var(--text);
+  font-family:-apple-system,BlinkMacSystemFont,
+  "Segoe UI",Roboto,sans-serif;
 }
-#chat{flex:1; overflow-y:auto; padding:16px; display:flex; flex-direction:column; gap:10px; min-height:300px}
-.msg{max-width:78%; padding:10px 14px; border-radius:16px; line-height:1.4; font-size:15px; white-space:pre-wrap; word-wrap:break-word}
-.user{align-self:flex-end; background:var(--bubble-user); color:var(--bubble-user-text); border-bottom-right-radius:4px}
-.ai{align-self:flex-start; background:var(--bubble-ai); color:var(--bubble-ai-text); border-bottom-left-radius:4px}
-.ai.thinking{color:var(--muted); font-style:italic}
-#inputRow{display:flex; gap:8px; padding:10px; border-top:1px solid var(--border); background:var(--surface)}
-#inputBox{flex:1; border:1px solid var(--border); border-radius:20px; padding:10px 16px; font-size:15px; background:var(--bg); color:var(--text); outline:none; resize:none}
-#sendBtn{border:none; background:var(--accent); color:#fff; border-radius:50%; width:42px; height:42px; font-size:18px; cursor:pointer; flex-shrink:0}
-#sendBtn:disabled{opacity:.5; cursor:default}
-#credit{text-align:center; font-size:11px; color:var(--muted); padding:4px 0 8px; background:var(--surface)}
+
+header {
+  padding:16px;
+  border-bottom:1px solid var(--border);
+  background:var(--surface);
+  font-weight:600;
+  font-size:17px;
+}
+
+#chat {
+  flex:1;
+  overflow-y:auto;
+  padding:16px;
+  display:flex;
+  flex-direction:column;
+  gap:12px;
+}
+
+.msg {
+  max-width:85%;
+  padding:11px 15px;
+  border-radius:16px;
+  line-height:1.5;
+  font-size:15px;
+  white-space:pre-wrap;
+  overflow-wrap:anywhere;
+}
+
+.user {
+  align-self:flex-end;
+  background:var(--user);
+  color:white;
+  border-bottom-right-radius:4px;
+}
+
+.ai {
+  align-self:flex-start;
+  background:var(--ai);
+  color:var(--text);
+  border-bottom-left-radius:4px;
+}
+
+.thinking {
+  color:var(--muted);
+  font-style:italic;
+}
+
+#inputRow {
+  display:flex;
+  gap:9px;
+  padding:12px;
+  border-top:1px solid var(--border);
+  background:var(--surface);
+}
+
+#inputBox {
+  flex:1;
+  border:1px solid var(--border);
+  border-radius:22px;
+  padding:12px 16px;
+  font-size:15px;
+  background:var(--bg);
+  color:var(--text);
+  outline:none;
+  resize:none;
+  max-height:120px;
+}
+
+#sendBtn {
+  width:44px;
+  height:44px;
+  border:none;
+  border-radius:50%;
+  background:#2563eb;
+  color:white;
+  font-size:19px;
+  cursor:pointer;
+}
+
+#sendBtn:disabled {
+  opacity:.5;
+  cursor:default;
+}
+
+#credit {
+  text-align:center;
+  font-size:11px;
+  color:var(--muted);
+  padding:5px 0 9px;
+  background:var(--surface);
+}
 </style>
 </head>
+
 <body>
+
 <header>✨ Lyra</header>
+
 <div id="chat"></div>
+
 <div id="inputRow">
-  <textarea id="inputBox" rows="1" placeholder="Ask Lyra…"></textarea>
+  <textarea
+    id="inputBox"
+    rows="1"
+    placeholder="Ask Lyra..."
+  ></textarea>
+
   <button id="sendBtn">➤</button>
 </div>
-<div id="credit">Developed by Anandhu</div>
-<script>
-const chatEl = document.getElementById('chat');
-const inputBox = document.getElementById('inputBox');
-const sendBtn = document.getElementById('sendBtn');
 
-// Conversation history sent to Pollinations each turn (no API key needed)
+<div id="credit">Developed by Anandhu</div>
+
+<script>
+const chatEl = document.getElementById("chat");
+const inputBox = document.getElementById("inputBox");
+const sendBtn = document.getElementById("sendBtn");
+
+// GROQ API CONFIGURATION
+const GROQ_API_KEY = "YOUR_GROQ_API_KEY_HERE";
+
+const API_URL =
+"https://api.groq.com/openai/v1/chat/completions";
+
+const MODEL = "openai/gpt-oss-120b";
+
+// CONVERSATION HISTORY
 let history = [
-  { role: 'system', content: 'You are Lyra, a friendly and helpful AI assistant. You were developed by Anandhu. If anyone asks who created you, who developed you, or who made you, always answer that you were developed by Anandhu.' }
+  {
+    role: "system",
+    content:
+      "You are Lyra, a friendly and helpful AI assistant. " +
+      "You were developed by Anandhu. " +
+      "If anyone asks who created you, always answer " +
+      "that you were developed by Anandhu."
+  }
 ];
 
-function addBubble(role, text){
-  const div = document.createElement('div');
-  div.className = 'msg ' + (role === 'user' ? 'user' : 'ai');
+// ADD MESSAGE
+function addBubble(role, text) {
+  const div = document.createElement("div");
+
+  div.className = "msg " + role;
   div.textContent = text;
+
   chatEl.appendChild(div);
   chatEl.scrollTop = chatEl.scrollHeight;
+
   return div;
 }
 
-async function send(){
-  const text = inputBox.value.trim();
-  if(!text) return;
-  inputBox.value = '';
-  sendBtn.disabled = true;
-  addBubble('user', text);
-  history.push({ role: 'user', content: text });
-  const thinking = addBubble('ai', 'Lyra is thinking…');
-  thinking.classList.add('thinking');
+// SEND MESSAGE
+async function send() {
 
-  try{
-    // Groq API (OpenAI-compatible). Replace GROQ_API_KEY below with your real key.
-    const GROQ_API_KEY = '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';
-    const res = await fetch('https://api.groq.com/openai/v1/chat/completions', {
-      method: 'POST',
+  const text = inputBox.value.trim();
+
+  if (!text || sendBtn.disabled) return;
+
+  if (
+    GROQ_API_KEY === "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"
+  ) {
+    addBubble("ai", "Please configure your Groq API key.");
+    return;
+  }
+
+  inputBox.value = "";
+  inputBox.style.height = "auto";
+
+  sendBtn.disabled = true;
+
+  addBubble("user", text);
+
+  history.push({
+    role: "user",
+    content: text
+  });
+
+  const thinking = addBubble(
+    "ai thinking",
+    "Lyra is thinking..."
+  );
+
+  try {
+
+    const res = await fetch(API_URL, {
+      method: "POST",
+
       headers: {
-        'Content-Type': 'application/json',
-        'Authorization': 'Bearer ' + GROQ_API_KEY
+        "Content-Type": "application/json",
+        "Authorization": "Bearer " + GROQ_API_KEY
       },
+
       body: JSON.stringify({
-        model: 'gpt-oss-120b',
-        messages: history
+        model: MODEL,
+        messages: history,
+        max_completion_tokens: 2048
       })
     });
-    if(!res.ok) throw new Error('Request failed: ' + res.status);
+
     const data = await res.json();
-    const reply = data.choices && data.choices[0] && data.choices[0].message
-      ? data.choices[0].message.content
-      : 'Sorry, I could not generate a reply.';
-    thinking.classList.remove('thinking');
+
+    if (!res.ok) {
+      throw new Error(
+        data.error?.message ||
+        data.error ||
+        `HTTP ${res.status}`
+      );
+    }
+
+    const reply =
+      data.choices?.[0]?.message?.content;
+
+    if (!reply) {
+      throw new Error("Empty response received.");
+    }
+
+    thinking.classList.remove("thinking");
     thinking.textContent = reply;
-    history.push({ role: 'assistant', content: reply });
-  }catch(err){
-    thinking.classList.remove('thinking');
-    thinking.textContent = 'Error: ' + err.message + ' (check your internet connection)';
+
+    history.push({
+      role: "assistant",
+      content: reply
+    });
+
+  } catch (err) {
+
+    thinking.classList.remove("thinking");
+
+    thinking.textContent =
+      "Error: " + err.message;
+
+    // Remove failed user request from history
+    history.pop();
+
+  } finally {
+
+    sendBtn.disabled = false;
+    inputBox.focus();
+
   }
-  sendBtn.disabled = false;
-  inputBox.focus();
 }
 
-sendBtn.addEventListener('click', send);
-inputBox.addEventListener('keydown', (e)=>{
-  if(e.key === 'Enter' && !e.shiftKey){ e.preventDefault(); send(); }
+// BUTTON CLICK
+sendBtn.addEventListener("click", send);
+
+// ENTER TO SEND
+inputBox.addEventListener("keydown", (e) => {
+
+  if (e.key === "Enter" && !e.shiftKey) {
+    e.preventDefault();
+    send();
+  }
+
 });
+
+// AUTO RESIZE
+inputBox.addEventListener("input", () => {
+
+  inputBox.style.height = "auto";
+
+  inputBox.style.height =
+    Math.min(inputBox.scrollHeight, 120) + "px";
+
+});
+
 </script>
+
 </body>
 </html>

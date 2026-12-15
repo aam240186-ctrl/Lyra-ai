@@ -10,7 +10,7 @@
 <style>
 :root {
   --bg:#f7f7f8;
-  --surface:#ffffff;
+  --surface:#fff;
   --text:#1a1a1a;
   --muted:#6b7280;
   --user:#2563eb;
@@ -91,6 +91,22 @@ header {
   font-style:italic;
 }
 
+#settings {
+  padding:12px;
+  background:var(--surface);
+  border-top:1px solid var(--border);
+}
+
+#apiKey {
+  width:100%;
+  padding:11px 14px;
+  border:1px solid var(--border);
+  border-radius:12px;
+  background:var(--bg);
+  color:var(--text);
+  outline:none;
+}
+
 #inputRow {
   display:flex;
   gap:9px;
@@ -144,6 +160,15 @@ header {
 
 <div id="chat"></div>
 
+<div id="settings">
+  <input
+    id="apiKey"
+    type="password"
+    placeholder="Enter Groq API key"
+    autocomplete="off"
+  >
+</div>
+
 <div id="inputRow">
   <textarea
     id="inputBox"
@@ -160,16 +185,13 @@ header {
 const chatEl = document.getElementById("chat");
 const inputBox = document.getElementById("inputBox");
 const sendBtn = document.getElementById("sendBtn");
-
-// GROQ API CONFIGURATION
-const GROQ_API_KEY = "YOUR_GROQ_API_KEY_HERE";
+const apiKeyInput = document.getElementById("apiKey");
 
 const API_URL =
 "https://api.groq.com/openai/v1/chat/completions";
 
 const MODEL = "openai/gpt-oss-120b";
 
-// CONVERSATION HISTORY
 let history = [
   {
     role: "system",
@@ -181,10 +203,8 @@ let history = [
   }
 ];
 
-// ADD MESSAGE
 function addBubble(role, text) {
   const div = document.createElement("div");
-
   div.className = "msg " + role;
   div.textContent = text;
 
@@ -194,23 +214,19 @@ function addBubble(role, text) {
   return div;
 }
 
-// SEND MESSAGE
 async function send() {
-
   const text = inputBox.value.trim();
+  const apiKey = apiKeyInput.value.trim();
 
   if (!text || sendBtn.disabled) return;
 
-  if (
-    GROQ_API_KEY === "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"
-  ) {
-    addBubble("ai", "Please configure your Groq API key.");
+  if (!apiKey) {
+    addBubble("ai", "Please enter your Groq API key first.");
     return;
   }
 
   inputBox.value = "";
   inputBox.style.height = "auto";
-
   sendBtn.disabled = true;
 
   addBubble("user", text);
@@ -226,15 +242,12 @@ async function send() {
   );
 
   try {
-
     const res = await fetch(API_URL, {
       method: "POST",
-
       headers: {
         "Content-Type": "application/json",
-        "Authorization": "Bearer " + GROQ_API_KEY
+        "Authorization": "Bearer " + apiKey
       },
-
       body: JSON.stringify({
         model: MODEL,
         messages: history,
@@ -246,9 +259,7 @@ async function send() {
 
     if (!res.ok) {
       throw new Error(
-        data.error?.message ||
-        data.error ||
-        `HTTP ${res.status}`
+        data.error?.message || `HTTP ${res.status}`
       );
     }
 
@@ -268,46 +279,31 @@ async function send() {
     });
 
   } catch (err) {
-
     thinking.classList.remove("thinking");
+    thinking.textContent = "Error: " + err.message;
 
-    thinking.textContent =
-      "Error: " + err.message;
-
-    // Remove failed user request from history
     history.pop();
 
   } finally {
-
     sendBtn.disabled = false;
     inputBox.focus();
-
   }
 }
 
-// BUTTON CLICK
 sendBtn.addEventListener("click", send);
 
-// ENTER TO SEND
 inputBox.addEventListener("keydown", (e) => {
-
   if (e.key === "Enter" && !e.shiftKey) {
     e.preventDefault();
     send();
   }
-
 });
 
-// AUTO RESIZE
 inputBox.addEventListener("input", () => {
-
   inputBox.style.height = "auto";
-
   inputBox.style.height =
     Math.min(inputBox.scrollHeight, 120) + "px";
-
 });
-
 </script>
 
 </body>
